@@ -248,6 +248,10 @@ class Settings(BaseSettings):
     # TEST ONLY (M15 timing test on a test FalkorDB): a pull_request 'merged' webhook is synced as a
     # simulated merge (the PR's head branch read as if merged). Never set on a real deployment.
     sync_simulate_merge: bool = False
+    # Lore for Jira (Forge, Codegeist 2026): the Forge app's id (ari:cloud:ecosystem::app/<uuid>). Every
+    # /forge/* and /a2a request carries a Forge Invocation Token whose aud must equal it. Empty = those
+    # routes refuse every request.
+    forge_app_id: str = ""
 
 
 @lru_cache

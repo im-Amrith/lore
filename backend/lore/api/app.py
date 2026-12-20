@@ -18,6 +18,7 @@ Routes, one per UI screen (docs/PLAN.md "UI screens"):
   GET  /memory/{user}               past questions and what changed since
   GET  /users, POST /users          username picker (no passwords)
   GET  /health                      graphs, data versions, LLM endpoint states
+  POST /forge/installed, POST /a2a  Lore for Jira (Forge app, Codegeist 2026): see lore/forge_api.py
 
 Steward (M13): with STEWARD_POLL_SECONDS > 0 the API polls SANDBOX_REPO for new issues (default every
 60 s, so no tunnel is needed locally); the deployed backend gets the same events from the webhook.
@@ -54,6 +55,7 @@ from pydantic import BaseModel, Field
 from lore.agents import steward
 from lore.agents.navigator import ask as navigator_ask
 from lore.api.ratelimit import RateLimiter
+from lore import forge_api
 from lore.config import DECISION_MIN_CONFIDENCE, PLAYBOOK_DEFAULT_STEPS, PLAYBOOK_NAME, get_settings, graph_name
 from lore.graph.client import get_db, get_graph, query, ro_query
 from lore.graph.queries import load_query
@@ -134,6 +136,8 @@ app = FastAPI(
 )
 app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
                    allow_methods=["GET", "POST"], allow_headers=["*"])
+# Lore for Jira (Forge, Codegeist 2026): POST /forge/installed, POST /a2a. See lore/forge_api.py.
+app.include_router(forge_api.router)
 limiter = RateLimiter(settings.ask_per_minute, settings.ask_per_day)
 # Wrong approve passcodes per client IP: 5 a minute, 20 a day, then 429 (no guessing it).
 passcode_failures = RateLimiter(5, 20)
